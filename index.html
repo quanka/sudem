@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>HafifSohbet</title>
+<style>
+:root{
+  --navy:#1b1a4a;--navy2:#2d2a72;--accent:#6d5bd0;--accent2:#8b6cf0;--lilac:#ddd6fe;--lilac2:#c4b5fd;
+  --bg:#f5f3ff;--panel:#ffffff;--text:#1b1a3a;--muted:#6b6896;--line:#ece8fb;
+  --in:#ffffff;--out:#ddd6fe;--outtext:#1b1a4a;--chatbg:#f1eefc;--input:#ffffff;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f0e26;--panel:#16153a;--text:#ece9ff;--muted:#9a96c8;--line:#26245a;
+  --in:#24225a;--out:#5b4bc4;--outtext:#fff;--chatbg:#110f2b;--input:#24225a;--lilac:#3a3680;
+}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.hide{display:none!important}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+input,textarea{font:inherit;color:var(--text)}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.view{height:100dvh;max-width:760px;margin:0 auto;display:flex;flex-direction:column;background:var(--panel);position:relative}
+@media(min-width:780px){.view{box-shadow:0 0 40px #1b1a4a22}}
+
+/* ---- giriş ---- */
+#auth{max-width:none;background:radial-gradient(1200px 600px at 80% -10%,#6d5bd0 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#8b6cf0 0,transparent 55%),linear-gradient(160deg,#14133a,#1b1a4a 60%,#2d2a72);align-items:center;justify-content:center;padding:20px}
+#auth form{background:var(--panel);border-radius:20px;padding:26px 24px;width:100%;max-width:390px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px #0006}
+.logo{display:flex;align-items:center;gap:10px}
+.logo i{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center}
+.logo b{font-size:22px;letter-spacing:-.3px}
+#auth p{font-size:13px;color:var(--muted);line-height:1.45}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px}
+.tabs button{flex:1;padding:9px;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px}
+.tabs button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 3px #1b1a4a33}
+.f{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--input);outline:0;transition:border .15s}
+.f:focus{border-color:var(--accent2)}
+#err{color:#d6336c;font-size:13px;min-height:16px}
+.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:13px;border-radius:12px;font-weight:600;box-shadow:0 6px 16px #6d5bd055}
+.primary:disabled{opacity:.6}
+
+/* ---- üst bar ---- */
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+header .t{flex:1;min-width:0}
+header b{display:block;font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{font-size:12px;color:#cfc8ff}
+header button{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#e7e2ff}
+header button:active{background:#ffffff22}
+.av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
+header .av{width:38px;height:38px;font-size:16px}
+
+/* ---- liste ---- */
+.new{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.new .f{padding:11px 16px;border-radius:24px}
+.new button{background:var(--lilac);color:var(--accent);border-radius:24px;padding:0 18px;font-weight:650;white-space:nowrap}
+#convs{flex:1;overflow-y:auto}
+.c{display:flex;gap:13px;align-items:center;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.c:active{background:var(--bg)}
+.c .i{flex:1;min-width:0}
+.c .i b{display:block;font-size:16px;font-weight:650}
+.c .i span{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.c .r{text-align:right;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent2)}
+.empty{padding:36px 28px;text-align:center;color:var(--muted);font-size:14px;line-height:1.55}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;background:var(--line);flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.sw.on{background:var(--accent2)}.sw.on::after{transform:translateX(18px)}
+
+/* ---- sohbet ---- */
+#chat{background:var(--chatbg)}
+#list{flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:3px;background:
+  radial-gradient(600px 300px at 100% 0,#8b6cf014,transparent 70%),var(--chatbg)}
+.m{position:relative;max-width:82%;padding:7px 10px 5px;border-radius:14px 14px 14px 4px;background:var(--in);align-self:flex-start;box-shadow:0 1px 2px #1b1a4a1f;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px;line-height:1.38;touch-action:pan-y}
+.m.me{background:var(--out);color:var(--outtext);border-radius:14px 14px 4px 14px;align-self:flex-end}
+.m.flash{animation:fl 1.2s}
+@keyframes fl{0%,60%{box-shadow:0 0 0 3px var(--accent2)}100%{box-shadow:0 1px 2px #1b1a4a1f}}
+.m .n{display:block;font-size:12.5px;font-weight:700;margin-bottom:2px}
+.m .x{display:flex;justify-content:flex-end;align-items:center;gap:3px;font-size:11px;opacity:.65;margin-top:2px;white-space:normal}
+.m .x .ic{width:13px;height:13px;stroke-width:2.4}
+.q{border-left:3px solid var(--accent2);background:#6d5bd01a;border-radius:6px;padding:4px 8px;margin-bottom:5px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.q b{display:block;font-size:12px;color:var(--accent2)}
+.q span{opacity:.8}
+.img{position:relative;width:min(260px,62vw);max-height:340px;border-radius:10px;overflow:hidden;margin:1px 0 4px;cursor:pointer;background:var(--line)}
+.img img{width:100%;height:100%;object-fit:cover;display:block}
+.img img.blur{filter:blur(7px);transform:scale(1.12)}
+.img .dl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.img .dl i{width:46px;height:46px;border-radius:50%;background:#1b1a4acc;color:#fff;display:flex;align-items:center;justify-content:center}
+.day{align-self:center;background:var(--panel);color:var(--muted);font-size:12px;font-weight:600;padding:4px 12px;border-radius:12px;margin:8px 0;box-shadow:0 1px 2px #1b1a4a14}
+.rb{display:none;position:absolute;top:4px;right:-34px;width:28px;height:28px;border-radius:50%;background:var(--panel);color:var(--accent);box-shadow:0 1px 4px #1b1a4a33;align-items:center;justify-content:center}
+.m.me .rb{right:auto;left:-34px}
+@media(hover:hover){.m:hover .rb{display:flex}}
+#rbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line)}
+#rbar .q{flex:1;margin:0;cursor:default}
+#rbar button{color:var(--muted);width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+footer{display:flex;align-items:flex-end;gap:8px;padding:8px 10px;padding-bottom:calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+footer textarea{flex:1;padding:11px 16px;border:1.5px solid var(--line);border-radius:22px;resize:none;max-height:110px;outline:0;background:var(--input);line-height:1.3}
+footer textarea:focus{border-color:var(--accent2)}
+.round{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+#attach{color:var(--accent)}
+#send{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 12px #6d5bd055}
+
+/* ---- üst katmanlar ---- */
+.ov{position:fixed;inset:0;z-index:20;background:#0c0b24ee;display:flex;align-items:center;justify-content:center;padding:16px}
+#lb img{max-width:100%;max-height:100%;border-radius:8px}
+#lb button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;background:#ffffff22;color:#fff;display:flex;align-items:center;justify-content:center}
+#pv .box{background:var(--panel);border-radius:18px;padding:14px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+#pv img{width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:var(--bg)}
+#pv .row{display:flex;gap:8px}
+#pv .row button{flex:1;padding:12px;border-radius:12px;font-weight:600}
+#pv .cancel{background:var(--bg);color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:30;box-shadow:0 6px 20px #0005;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- GİRİŞ / KAYIT -->
+<div id="auth" class="view">
+  <form id="af">
+    <div class="logo"><i data-ic="logo"></i><b>HafifSohbet</b></div>
+    <p>Az internet kullanan, hızlı ve sade bir mesajlaşma uygulaması.</p>
+    <div class="tabs"><button type="button" id="tl" class="on">Giriş</button><button type="button" id="tr">Kayıt ol</button></div>
+    <input class="f" id="au" placeholder="Kullanıcı adı (a-z, 0-9)" maxlength="16" required autocomplete="username" autocapitalize="none" spellcheck="false">
+    <input class="f" id="ap" type="password" placeholder="Şifre (en az 6 karakter)" minlength="6" required autocomplete="current-password">
+    <div id="err"></div>
+    <button class="primary" id="ab">Giriş yap</button>
+  </form>
+</div>
+
+<!-- SOHBET LİSTESİ -->
+<div id="home" class="view hide">
+  <header>
+    <div class="av" id="mav"></div>
+    <div class="t"><b>HafifSohbet</b><small id="me"></small></div>
+    <button id="out" title="Çıkış" data-ic="logout"></button>
+  </header>
+  <form class="new" id="nf">
+    <input class="f" id="nu" placeholder="Kullanıcı adı yaz, özel sohbet başlat" maxlength="16" autocapitalize="none" spellcheck="false">
+    <button>Başla</button>
+  </form>
+  <div id="convs"></div>
+  <div class="set" id="setrow"><span>Fotoğrafları otomatik indir<br><small>Kapalıyken dokununca iner, veri harcamaz</small></span><div class="sw" id="sw"></div></div>
+</div>
+
+<!-- SOHBET -->
+<div id="chat" class="view hide">
+  <header>
+    <button id="back" data-ic="back"></button>
+    <div class="av" id="cav"></div>
+    <div class="t"><b id="ct"></b><small id="cs"></small></div>
+  </header>
+  <div id="list"></div>
+  <div id="rbar" class="hide"><div class="q"><b id="rn"></b><span id="rx"></span></div><button id="rc" data-ic="x"></button></div>
+  <footer>
+    <button class="round" id="attach" title="Fotoğraf" data-ic="image"></button>
+    <textarea id="inp" rows="1" maxlength="500" placeholder="Mesaj yaz"></textarea>
+    <button class="round" id="send" aria-label="Gönder" data-ic="send"></button>
+  </footer>
+  <input type="file" id="file" accept="image/*" class="hide">
+</div>
+
+<!-- fotoğraf önizleme -->
+<div id="pv" class="ov hide"><div class="box">
+  <img id="pvi" alt="">
+  <input class="f" id="cap" placeholder="Açıklama ekle (isteğe bağlı)" maxlength="300">
+  <div class="row"><button class="cancel" id="pvc">Vazgeç</button><button class="primary" id="pvs">Gönder</button></div>
+</div></div>
+<!-- büyük fotoğraf -->
+<div id="lb" class="ov hide"><img id="lbi" alt=""><button data-ic="x"></button></div>
+
+<script src="config.js"></script>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const CFG=window.HS_CONFIG||{};
+const KEY=CFG.apiKey||"", DB=(CFG.databaseURL||"").replace(/\/$/,"");
+const DOM="@hafifsohbet.app";
+const COLORS=["#7c3aed","#2563eb","#db2777","#0d9488","#c2410c","#4f46e5","#be185d","#0f766e"];
+const SV={".sv":"timestamp"};
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const st=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---- ikonlar ---- */
+const P={
+ logo:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+ reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/>',
+ x:'<path d="M18 6L6 18M6 6l12 12"/>',
+ check:'<path d="M20 6L9 17l-5-5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ dl:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/>',
+ logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${P[n]}</svg>`;
+document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic));
+
+let A=ls("hs2-auth",null);          // {u,id,rt,exp}
+let C={},M={},OUT=[],cur=null,replyTo=null,pend=null;
+let sInbox=null,sChat=null,hideT,flushing=false,AUTO=ls("hs2-auto",false);
+const FULL=new Map(),DLING=new Set();
+
+/* ---------------- Firebase Auth (REST) ---------------- */
+const ERR={EMAIL_EXISTS:"Bu kullanıcı adı alınmış.",INVALID_LOGIN_CREDENTIALS:"Kullanıcı adı ya da şifre yanlış.",INVALID_PASSWORD:"Kullanıcı adı ya da şifre yanlış.",EMAIL_NOT_FOUND:"Kullanıcı adı ya da şifre yanlış.",WEAK_PASSWORD:"Şifre en az 6 karakter olmalı.",OPERATION_NOT_ALLOWED:"Firebase'de E-posta/Şifre girişi açılmamış (KURULUM.md).",TOO_MANY_ATTEMPTS_TRY_LATER:"Çok fazla deneme. Biraz bekle.",USER_DISABLED:"Hesap kapatılmış."};
+async function authReq(ep,body){
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${ep}?key=${KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok){const m=(j.error&&j.error.message||"").split(" ")[0];throw new Error(ERR[m]||"Hata: "+m)}
+  return j;
+}
+let refreshing=null;
+function refresh(){
+  if(refreshing)return refreshing;
+  refreshing=(async()=>{
+    try{
+      const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${KEY}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(A.rt)});
+      const j=await r.json();
+      if(!r.ok){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH/.test(j.error&&j.error.message||""))logout();throw 0}
+      A.id=j.id_token;A.rt=j.refresh_token;A.exp=Date.now()+j.expires_in*1000;st("hs2-auth",A);
+    }finally{refreshing=null}
+  })();
+  return refreshing;
+}
+async function tok(){if(A.exp-Date.now()<300000)try{await refresh()}catch(e){}return A.id}
+
+/* ---------------- Realtime Database (REST + SSE) ---------------- */
+async function db(method,path,body){
+  for(let i=0;i<2;i++){
+    const r=await fetch(`${DB}/${path}.json?auth=${await tok()}`,{method,body:body===undefined?undefined:JSON.stringify(body)});
+    if(r.status===401&&i===0){A.exp=0;continue}
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }
+}
+function stream(path,q,on,onState){
+  let es,dead=false,retry=0,t;
+  async function go(){
+    if(dead)return;
+    let url;try{url=`${DB}/${path}.json?auth=${await tok()}${q()}`}catch(e){return}
+    if(dead)return;
+    es=new EventSource(url);
+    es.onopen=()=>{retry=0;onState&&onState(true)};
+    const h=e=>{try{on(JSON.parse(e.data))}catch(_){}};
+    es.addEventListener("put",h);es.addEventListener("patch",h);
+    es.addEventListener("auth_revoked",()=>{A.exp=0;es.close();t=setTimeout(go,300)});
+    es.onerror=()=>{es.close();onState&&onState(false);if(dead)return;retry=Math.min(retry+1,6);t=setTimeout(go,Math.min(30000,1000*2**retry))};
+  }
+  go();
+  return()=>{dead=true;clearTimeout(t);es&&es.close()};
+}
+const enc=encodeURIComponent;
+const newKey=()=>Date.now().toString(36).padStart(9,"0")+Math.random().toString(36).slice(2,6);
+const pair=c=>[A.u,c.slice(3)].sort().join("_");
+const pathOf=c=>c==="genel"?"rooms/genel":"dms/"+pair(c);
+const mediaPath=c=>c==="genel"?"media/genel":"media/dm/"+pair(c);
+const fk=(c,k)=>A.u+"/"+c+"/"+k;
+
+/* ---------------- yerel durum ---------------- */
+const kC=()=>"hs2-c-"+A.u, kM=c=>"hs2-m-"+A.u+"-"+c, kO=()=>"hs2-o-"+A.u;
+function loadAll(){C=ls(kC(),{});if(!C.genel)C.genel={last:null};OUT=ls(kO(),[]);M={}}
+const saveC=()=>st(kC(),C);
+const saveO=()=>st(kO(),OUT);
+const msgs=c=>M[c]||(M[c]=ls(kM(c),[]));
+const prev=m=>m.x||(m.h?"📷 Fotoğraf":"");
+function addMsg(c,k,v){
+  const a=msgs(c);let m=a.find(x=>x.k===k);
+  if(m){m.t=v.t;m.p=false}
+  else{
+    m={k,u:v.u,x:v.x||"",t:v.t};
+    if(v.r)m.r=v.r;if(v.h){m.h=v.h;m.a=v.a}
+    a.push(m);a.sort((x,y)=>x.k<y.k?-1:1);
+    if(a.length>200)a.splice(0,a.length-200);
+  }
+  st(kM(c),a);
+  const l=a[a.length-1];
+  if(!C[c])C[c]={};
+  C[c].last={x:prev(l),t:l.t,u:l.u};saveC();
+  if(c===cur)renderChat();
+}
+
+/* ---------------- fotoğraf önbelleği (Cache API) ---------------- */
+async function cacheGet(key){
+  if(FULL.has(key))return FULL.get(key);
+  try{const r=await (await caches.open("hs-media")).match("/_m/"+enc(key));if(r){const t=await r.text();FULL.set(key,t);return t}}catch(e){}
+  return null;
+}
+async function cachePut(key,v){FULL.set(key,v);try{await (await caches.open("hs-media")).put("/_m/"+enc(key),new Response(v))}catch(e){}}
+
+/* ---------------- ekranlar ---------------- */
+function show(v){for(const id of["auth","home","chat"])$(id).classList.toggle("hide",id!==v)}
+const hh=t=>new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+const dd=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+const color=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const cname=c=>c==="genel"?"Genel Sohbet":c.slice(3);
+const initial=c=>c==="genel"?"#":cname(c)[0].toUpperCase();
+function toast(t){const e=document.createElement("div");e.id="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function avatar(el,c){el.textContent=initial(c);el.style.background=c==="genel"?"":`linear-gradient(135deg,${color(cname(c))},#8b6cf0)`}
+
+function renderHome(){
+  const el=$("convs");el.textContent="";
+  const ids=Object.keys(C).sort((a,b)=>a==="genel"?-1:b==="genel"?1:((C[b].last?.t||0)-(C[a].last?.t||0)));
+  for(const c of ids){
+    const d=document.createElement("div");d.className="c";
+    const av=document.createElement("div");av.className="av";avatar(av,c);
+    const i=document.createElement("div");i.className="i";
+    const b=document.createElement("b");b.textContent=cname(c);
+    const s=document.createElement("span");
+    const l=C[c].last;s.textContent=l?(c==="genel"?l.u+": ":"")+l.x:(c==="genel"?"Herkesin sohbeti":"Henüz mesaj yok");
+    i.append(b,s);
+    const r=document.createElement("div");r.className="r";
+    r.textContent=l?hh(l.t):"";
+    if(C[c].un){const bg=document.createElement("div");bg.className="dot";r.append(bg)}
+    d.append(av,i,r);d.onclick=()=>openChat(c);el.append(d);
+  }
+  if(ids.length===1){const e=document.createElement("div");e.className="empty";e.textContent="Birine özelden yazmak için yukarıya kullanıcı adını yaz.";el.append(e)}
+  $("sw").classList.toggle("on",AUTO);
+}
+
+function renderChat(){
+  const list=$("list"),c=cur;
+  const stick=list.scrollHeight-list.scrollTop-list.clientHeight<90;
+  list.textContent="";let day="";
+  for(const m of msgs(c)){
+    const d=dd(m.t);
+    if(d!==day){day=d;const e=document.createElement("div");e.className="day";e.textContent=d;list.append(e)}
+    const me=m.u===A.u;
+    const e=document.createElement("div");e.className="m"+(me?" me":"");e.dataset.k=m.k;
+    if(!me&&c==="genel"){const n=document.createElement("span");n.className="n";n.textContent=m.u;n.style.color=color(m.u);e.append(n)}
+    if(m.r){
+      const q=document.createElement("div");q.className="q";
+      const qb=document.createElement("b");qb.textContent=m.r.u===A.u?"Sen":m.r.u;
+      const qs=document.createElement("span");qs.textContent=m.r.x;
+      q.append(qb,qs);q.onclick=()=>jump(m.r.k);e.append(q);
+    }
+    if(m.h){
+      const key=fk(c,m.k),full=FULL.get(key);
+      const w=document.createElement("div");w.className="img";w.style.aspectRatio=m.a||1;
+      const im=document.createElement("img");im.src=full||m.h;if(!full)im.className="blur";im.alt="";
+      w.append(im);
+      if(!full){const o=document.createElement("div");o.className="dl";o.innerHTML="<i>"+ic("dl")+"</i>";w.append(o);
+        if(AUTO&&!me&&!DLING.has(key)){DLING.add(key);fetchFull(c,m,true)}}
+      w.onclick=()=>openImage(c,m);e.append(w);
+    }
+    if(m.x)e.append(document.createTextNode(m.x));
+    const x=document.createElement("span");x.className="x";
+    x.append(document.createTextNode(hh(m.t)));
+    if(me)x.insertAdjacentHTML("beforeend",ic(m.p?"clock":"check"));
+    e.append(x);
+    const rb=document.createElement("button");rb.className="rb";rb.title="Yanıtla";rb.innerHTML=ic("reply");rb.onclick=()=>setReply(m.k);e.append(rb);
+    list.append(e);
+  }
+  if(stick)list.scrollTop=list.scrollHeight;
+}
+function jump(k){
+  const e=$("list").querySelector(`[data-k="${CSS.escape(k)}"]`);
+  if(!e)return toast("Mesaj artık listede yok");
+  e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash");
+}
+
+/* ---------------- yanıtlama ---------------- */
+function setReply(k){
+  const m=msgs(cur).find(x=>x.k===k);if(!m)return;
+  replyTo={k,u:m.u,x:(prev(m)).slice(0,80)};
+  $("rn").textContent=m.u===A.u?"Sen":m.u;$("rn").style.color="";
+  $("rx").textContent=replyTo.x;$("rbar").classList.remove("hide");$("inp").focus();
+}
+function clearReply(){replyTo=null;$("rbar").classList.add("hide")}
+$("rc").onclick=clearReply;
+// sağa kaydırarak yanıtla
+let tx=null;const list=$("list");
+list.addEventListener("touchstart",e=>{const m=e.target.closest(".m");tx=m?{m,x:e.touches[0].clientX,y:e.touches[0].clientY,go:false}:null},{passive:true});
+list.addEventListener("touchmove",e=>{
+  if(!tx)return;const dx=e.touches[0].clientX-tx.x,dy=e.touches[0].clientY-tx.y;
+  if(Math.abs(dy)>Math.abs(dx)&&dx<12){tx=null;return}
+  if(dx>0){tx.m.style.transition="none";tx.m.style.transform=`translateX(${Math.min(dx,70)}px)`;tx.go=dx>55}
+},{passive:true});
+list.addEventListener("touchend",()=>{
+  if(!tx)return;tx.m.style.transition="transform .2s";tx.m.style.transform="";
+  if(tx.go){setReply(tx.m.dataset.k);navigator.vibrate&&navigator.vibrate(15)}tx=null;
+});
+
+/* ---------------- fotoğraf ---------------- */
+const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u});
+function draw(img,w,h){const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);return cv}
+async function compress(file){
+  const img=await loadImg(file);
+  let sc=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));
+  let w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
+  const a=w/h;let full,cv;
+  for(let tries=0;tries<4;tries++){
+    cv=draw(img,w,h);let q=.72;full=cv.toDataURL("image/jpeg",q);
+    while(full.length>130000&&q>.35){q-=.08;full=cv.toDataURL("image/jpeg",q)}
+    if(full.length<=130000)break;
+    w=Math.round(w*.75);h=Math.round(h*.75);
+  }
+  const tw=32,th=Math.max(1,Math.round(tw/a));
+  return{full,thumb:draw(img,tw,th).toDataURL("image/jpeg",.5),a:+a.toFixed(3)};
+}
+$("attach").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{pend=await compress(f)}catch(err){return toast("Bu fotoğraf biçimi desteklenmiyor")}
+  $("pvi").src=pend.full;$("cap").value="";$("pv").classList.remove("hide");
+};
+$("pvc").onclick=()=>{pend=null;$("pv").classList.add("hide")};
+$("pvs").onclick=()=>{const p=pend;pend=null;$("pv").classList.add("hide");queue($("cap").value.trim(),p)};
+async function fetchFull(c,m,silent){
+  const key=fk(c,m.k);
+  try{
+    const d=await db("GET",mediaPath(c)+"/"+m.k);
+    if(!d){DLING.delete(key);if(!silent)toast("Fotoğraf henüz yüklenmedi, birazdan tekrar dene.");return null}
+    await cachePut(key,d);if(c===cur)renderChat();return d;
+  }catch(e){DLING.delete(key);if(!silent)toast("İndirilemedi. İnterneti kontrol et.");return null}
+}
+async function openImage(c,m){
+  let d=FULL.get(fk(c,m.k));
+  if(!d){toast("Fotoğraf indiriliyor…");d=await fetchFull(c,m,false)}
+  if(d){$("lbi").src=d;$("lb").classList.remove("hide")}
+}
+$("lb").onclick=()=>{$("lb").classList.add("hide");$("lbi").src=""};
+
+/* ---------------- akışlar ---------------- */
+function startInbox(){
+  if(sInbox)return;
+  const h=(f,v)=>{
+    if(!v||!v.t)return;const c="dm:"+f;
+    if(!C[c])C[c]={last:null};
+    if(C[c].last&&v.t<=C[c].last.t)return;
+    C[c].last={x:v.x||"📷 Fotoğraf",t:v.t,u:f};
+    if(cur!==c)C[c].un=true;
+    saveC();if(!cur)renderHome();
+  };
+  sInbox=stream(`inbox/${A.u}`,()=>"",ev=>{
+    if(ev.path==="/"){if(ev.data)for(const f in ev.data)h(f,ev.data[f])}
+    else h(ev.path.slice(1).split("/")[0],ev.data);
+  });
+}
+function startChat(){
+  if(sChat||!cur)return;
+  const c=cur;
+  const q=()=>{
+    const a=msgs(c).filter(m=>!m.p);const lk=a.length?a[a.length-1].k:null;
+    return "&orderBy="+enc('"$key"')+(lk?"&startAt="+enc('"'+lk+'"'):"&limitToLast=50");
+  };
+  sChat=stream(pathOf(c),q,ev=>{
+    if(ev.path==="/"){if(ev.data)for(const k in ev.data)if(ev.data[k])addMsg(c,k,ev.data[k])}
+    else{const p=ev.path.split("/");if(p.length===2&&ev.data)addMsg(c,p[1],ev.data)}
+  },ok=>{if(cur===c)$("cs").textContent=ok?"çevrimiçi":"bağlanıyor…"});
+}
+const stopChat=()=>{if(sChat){sChat();sChat=null}};
+const startAll=()=>{startInbox();startChat();flush()};
+function stopAll(){if(sInbox){sInbox();sInbox=null}stopChat()}
+
+/* ---------------- sohbet açma / gönderme ---------------- */
+async function openChat(c){
+  cur=c;C[c].un=false;saveC();clearReply();DLING.clear();
+  $("ct").textContent=cname(c);$("cs").textContent="bağlanıyor…";avatar($("cav"),c);
+  await Promise.all(msgs(c).filter(m=>m.h).map(m=>cacheGet(fk(c,m.k))));
+  if(cur!==c)return;
+  show("chat");renderChat();$("list").scrollTop=$("list").scrollHeight;
+  stopChat();startChat();
+}
+$("back").onclick=()=>{stopChat();cur=null;clearReply();renderHome();show("home")};
+
+async function flush(){
+  if(flushing||!A)return;flushing=true;
+  while(OUT.length){
+    const o=OUT[0];
+    try{
+      if(!o.d){await db("PUT",pathOf(o.c)+"/"+o.k,{u:A.u,x:o.x,t:SV,r:o.r,h:o.h,a:o.a});o.d=1;saveO()}
+      if(o.full&&!o.f){await db("PUT",mediaPath(o.c)+"/"+o.k,o.full);o.f=1;o.full=null;saveO()}
+      if(o.c!=="genel"&&!o.i){await db("PUT",`inbox/${o.c.slice(3)}/${A.u}`,{t:SV,x:o.x?o.x.slice(0,40):"📷 Fotoğraf"});o.i=1}
+      const m=msgs(o.c).find(m=>m.k===o.k);if(m){m.p=false;st(kM(o.c),M[o.c])}
+      OUT.shift();saveO();if(o.c===cur)renderChat();
+    }catch(e){
+      o.n=(o.n||0)+1;
+      if(o.n>=5&&String(e.message)==="401"){OUT.shift();saveO();continue} // reddedilen mesaj
+      break;
+    }
+  }
+  flushing=false;
+}
+function queue(x,img){
+  if(!cur||(!x&&!img))return;
+  const k=newKey(),a=msgs(cur),t=Date.now();
+  const m={k,u:A.u,x,t,p:true};
+  if(replyTo)m.r=replyTo;
+  if(img){m.h=img.thumb;m.a=img.a;cachePut(fk(cur,k),img.full)}
+  a.push(m);st(kM(cur),a);
+  C[cur].last={x:prev(m),t,u:A.u};saveC();
+  OUT.push({c:cur,k,x,r:replyTo||undefined,h:img&&img.thumb,a:img&&img.a,full:img&&img.full,n:0});saveO();
+  clearReply();renderChat();$("list").scrollTop=$("list").scrollHeight;
+  flush();
+}
+function sendMsg(){
+  const x=$("inp").value.trim();if(!x)return;
+  $("inp").value="";$("inp").style.height="auto";queue(x,null);
+}
+$("send").onclick=sendMsg;
+$("inp").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(hover:hover)").matches){e.preventDefault();sendMsg()}};
+$("inp").oninput=e=>{const t=e.target;t.style.height="auto";t.style.height=Math.min(t.scrollHeight,110)+"px"};
+
+$("nf").onsubmit=async e=>{
+  e.preventDefault();
+  const n=$("nu").value.trim().toLowerCase();
+  if(!/^[a-z0-9]{3,16}$/.test(n))return toast("Kullanıcı adı 3-16 karakter, sadece a-z ve 0-9.");
+  if(n===A.u)return toast("Kendine yazamazsın :)");
+  try{
+    if(!(await db("GET","users/"+n)))return toast("Böyle bir kullanıcı yok.");
+    $("nu").value="";const c="dm:"+n;if(!C[c]){C[c]={last:null};saveC()}openChat(c);
+  }catch(err){toast("Bağlantı hatası, tekrar dene.")}
+};
+$("setrow").onclick=()=>{AUTO=!AUTO;st("hs2-auto",AUTO);$("sw").classList.toggle("on",AUTO)};
+
+/* ---------------- giriş / kayıt / çıkış ---------------- */
+let mode="in";
+function setMode(m){
+  mode=m;$("tl").classList.toggle("on",m==="in");$("tr").classList.toggle("on",m==="up");
+  $("ab").textContent=m==="in"?"Giriş yap":"Hesap oluştur";
+  $("ap").autocomplete=m==="in"?"current-password":"new-password";$("err").textContent="";
+}
+$("tl").onclick=()=>setMode("in");$("tr").onclick=()=>setMode("up");
+$("af").onsubmit=async e=>{
+  e.preventDefault();$("err").textContent="";
+  const u=$("au").value.trim().toLowerCase(),p=$("ap").value;
+  if(!KEY||!DB)return $("err").textContent="config.js boş. KURULUM.md dosyasına bak.";
+  if(!/^[a-z0-9]{3,16}$/.test(u))return $("err").textContent="Kullanıcı adı 3-16 karakter, sadece a-z ve 0-9 (Türkçe harf, boşluk yok).";
+  $("ab").disabled=true;
+  try{
+    const j=await authReq(mode==="in"?"signInWithPassword":"signUp",{email:u+DOM,password:p,returnSecureToken:true});
+    A={u,id:j.idToken,rt:j.refreshToken,exp:Date.now()+j.expiresIn*1000};st("hs2-auth",A);
+    try{if(mode==="up"||!(await db("GET","users/"+u)))await db("PUT","users/"+u,{t:SV})}catch(_){}
+    $("ap").value="";home();
+  }catch(err){$("err").textContent=err.message==="Failed to fetch"?"İnternet yok.":err.message}
+  $("ab").disabled=false;
+};
+function home(){
+  loadAll();$("me").textContent="@"+A.u;$("mav").textContent=A.u[0].toUpperCase();renderHome();show("home");startAll();
+}
+function logout(){stopAll();cur=null;localStorage.removeItem("hs2-auth");A=null;show("auth")}
+$("out").onclick=()=>{if(confirm("Çıkış yapılsın mı?"))logout()};
+
+document.addEventListener("visibilitychange",()=>{
+  if(!A)return;
+  if(document.hidden)hideT=setTimeout(stopAll,20000);   // arka planda veri harcama
+  else{clearTimeout(hideT);startAll()}
+});
+addEventListener("online",()=>A&&startAll());
+
+if(A)home();else show("auth");
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+})();
+</script>
+</body>
+</html>
