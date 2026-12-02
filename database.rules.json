@@ -1,0 +1,63 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$u": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email === $u + '@hafifsohbet.app'",
+        ".validate": "$u.matches(/^[a-z0-9]{3,16}$/) && newData.child('t').isNumber()"
+      }
+    },
+
+    "rooms": {
+      "genel": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['u','x','t']) && newData.child('u').val() + '@hafifsohbet.app' === auth.token.email && newData.child('x').isString() && newData.child('x').val().length <= 500 && (newData.child('x').val().length > 0 || newData.hasChild('h')) && newData.child('t').isNumber() && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 4000)) && (!newData.hasChild('r') || (newData.child('r').child('x').isString() && newData.child('r').child('x').val().length <= 100))"
+        }
+      }
+    },
+
+    "dms": {
+      "$pair": {
+        ".read": "auth != null && $pair.matches(/^[a-z0-9]+_[a-z0-9]+$/) && ($pair.beginsWith(auth.token.email.replace('@hafifsohbet.app','') + '_') || $pair.endsWith('_' + auth.token.email.replace('@hafifsohbet.app','')))",
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists() && $pair.matches(/^[a-z0-9]+_[a-z0-9]+$/) && ($pair.beginsWith(auth.token.email.replace('@hafifsohbet.app','') + '_') || $pair.endsWith('_' + auth.token.email.replace('@hafifsohbet.app','')))",
+          ".validate": "newData.hasChildren(['u','x','t']) && newData.child('u').val() + '@hafifsohbet.app' === auth.token.email && newData.child('x').isString() && newData.child('x').val().length <= 500 && (newData.child('x').val().length > 0 || newData.hasChild('h')) && newData.child('t').isNumber() && (!newData.hasChild('h') || (newData.child('h').isString() && newData.child('h').val().length <= 4000)) && (!newData.hasChild('r') || (newData.child('r').child('x').isString() && newData.child('r').child('x').val().length <= 100))"
+        }
+      }
+    },
+
+    "media": {
+      "genel": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms').child('genel').child($id).child('u').val() + '@hafifsohbet.app' === auth.token.email",
+          ".validate": "newData.isString() && newData.val().length <= 200000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+        }
+      },
+      "dm": {
+        "$pair": {
+          ".read": "auth != null && $pair.matches(/^[a-z0-9]+_[a-z0-9]+$/) && ($pair.beginsWith(auth.token.email.replace('@hafifsohbet.app','') + '_') || $pair.endsWith('_' + auth.token.email.replace('@hafifsohbet.app','')))",
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('dms').child($pair).child($id).child('u').val() + '@hafifsohbet.app' === auth.token.email",
+            ".validate": "newData.isString() && newData.val().length <= 200000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+          }
+        }
+      }
+    },
+
+    "inbox": {
+      "$to": {
+        ".read": "auth != null && $to + '@hafifsohbet.app' === auth.token.email",
+        "$from": {
+          ".write": "auth != null && $from + '@hafifsohbet.app' === auth.token.email && root.child('users').child($to).exists()",
+          ".validate": "newData.hasChildren(['t','x']) && newData.child('x').isString() && newData.child('x').val().length <= 60"
+        }
+      }
+    }
+  }
+}
